@@ -1,0 +1,33 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row mt-5 mb-5 justify-content-center">
+  <div class="col-12 col-md-8 col-lg-5">
+    
+    <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+      
+      <!-- Header -->
+      <div class="bg-white px-5 pt-4 pb-3 border-bottom text-center">
+        <h3 class="fw-bold mb-1" style="color: #222; font-size: 1.6rem;">Forgot Password</h3>
+        <p class="text-secondary mb-0" style="font-size: 0.95rem;">Enter your email to receive a reset link</p>
+      </div>
+
+      <!-- Form Body -->
+      <div class="card-body px-5 py-4 bg-white">
+        <form action="/users/forgot" method="POST" class="needs-validation" novalidate>
+            
+            <div class="mb-5">
+              <label for="email" class="form-label fw-semibold" style="font-size: 0.9rem;">Email Address</label>
+              <input name="email" id="email" type="email" placeholder="name@example.com" class="form-control form-control-lg bg-light" style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;" required>
+              <div class="invalid-feedback">Please enter a valid email.</div>
+            </div>
+
+            <button class="btn btn-airbnb w-100 py-3 fs-5 shadow-sm mb-3" style="border-radius: 12px !important;">Send Reset Link</button>
+            <a href="/users/login" class="btn btn-outline-dark w-100 py-3 fs-6 d-flex justify-content-center border-0 text-decoration-underline" style="font-weight: 600;">Back to Login</a>
+            
+        </form>
+      </div>
+      
+    </div>
+    
+  </div>
+</div>

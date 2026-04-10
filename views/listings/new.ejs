@@ -1,0 +1,131 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row mt-5 mb-5 justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    
+    <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+      <!-- Header -->
+      <div class="bg-white px-5 pt-5 pb-3 border-bottom text-center">
+        <h2 class="fw-bold mb-2" style="color: #222; font-size: 1.8rem;">Create a New Listing</h2>
+        <p class="text-secondary" style="font-size: 0.95rem;">Host your space and start earning today.</p>
+      </div>
+
+      <!-- Form Body -->
+      <div class="card-body px-5 py-4 bg-white">
+        
+        <form 
+          method="POST" 
+          action="/listings" 
+          novalidate 
+          class="needs-validation"
+          enctype="multipart/form-data"
+        >
+
+          <!-- TITLE -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold" style="font-size: 0.9rem;">Title of your place</label>
+            <input 
+              name="listing[title]"
+              placeholder="E.g., Beautiful Beachfront Villa"
+              type="text"
+              class="form-control form-control-lg bg-light"
+              style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;"
+              required
+            >
+            <div class="invalid-feedback">
+              Please provide a catchy title.
+            </div>
+          </div>
+
+          <!-- DESCRIPTION -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold" style="font-size: 0.9rem;">Description</label>
+            <textarea
+              name="listing[description]"
+              placeholder="Tell guests about your space, neighborhood, and amenities..."
+              class="form-control bg-light"
+              rows="4"
+              style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem; resize: none;"
+              required
+            ></textarea>
+            <div class="invalid-feedback">
+              A description helps guests understand what to expect.
+            </div>
+          </div>
+
+          <!-- IMAGE -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold" style="font-size: 0.9rem;">Upload Cover Photo</label>
+            <input 
+              name="listing[image]"
+              type="file"
+              class="form-control form-control-lg bg-light"
+              style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;"
+            >
+            <div class="form-text mt-1 text-muted" style="font-size:0.8rem;">Optional. A high-quality photo makes your listing stand out.</div>
+          </div>
+
+          <!-- PRICE + COUNTRY -->
+          <div class="row g-3 mb-4">
+            <div class="col-md-5">
+              <label class="form-label fw-semibold" style="font-size: 0.9rem;">Price per night</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light border-end-0" style="border: 1px solid #EBEBEB; border-radius: 12px 0 0 12px;">₹</span>
+                <input
+                  name="listing[price]"
+                  placeholder="0"
+                  type="number"
+                  class="form-control form-control-lg bg-light border-start-0"
+                  style="border: 1px solid #EBEBEB; border-radius: 0 12px 12px 0; font-size: 0.95rem;"
+                  required
+                >
+                <div class="invalid-feedback">
+                  Price is required.
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-7">
+              <label class="form-label fw-semibold" style="font-size: 0.9rem;">Country</label>
+              <input
+                name="listing[country]"
+                placeholder="E.g., India"
+                type="text"
+                class="form-control form-control-lg bg-light"
+                style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;"
+                required
+              >
+              <div class="invalid-feedback">
+                Country is required.
+              </div>
+            </div>
+          </div>
+
+          <!-- LOCATION -->
+          <div class="mb-5">
+            <label class="form-label fw-semibold" style="font-size: 0.9rem;">Location (City, State)</label>
+            <input
+              name="listing[location]"
+              placeholder="E.g., Goa, Maharastra"
+              type="text"
+              class="form-control form-control-lg bg-light"
+              style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;"
+              required
+            >
+            <div class="invalid-feedback">
+              Exact location helps map positioning.
+            </div>
+          </div>
+
+          <!-- SUBMIT BUTTON -->
+          <button class="btn btn-airbnb w-100 py-3 fs-5 shadow-sm" style="border-radius: 12px !important;">
+            Publish Listing
+          </button>
+
+        </form>
+
+      </div>
+    </div>
+    
+  </div>
+</div>

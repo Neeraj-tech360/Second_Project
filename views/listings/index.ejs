@@ -1,0 +1,545 @@
+<% layout("layouts/boilerplate") %>
+
+<!-- Category Scrollbar -->
+<div class="category-scrollbar mt-4 mb-4 d-flex align-items-center position-relative w-100">
+  
+  <div class="filters-container d-flex overflow-auto flex-grow-1" id="filters">
+    <% const categories = [
+        {name: "Trending", icon: "flame"},
+        {name: "Rooms", icon: "bed-double"},
+        {name: "Iconic Cities", icon: "building-2"},
+        {name: "Mountains", icon: "mountain"},
+        {name: "Castles", icon: "castle"},
+        {name: "Amazing Pools", icon: "waves"},
+        {name: "Camping", icon: "tent"},
+        {name: "Farms", icon: "tractor"},
+        {name: "Arctic", icon: "snowflake"},
+        {name: "Dome", icon: "circle-dashed"},
+        {name: "Boats", icon: "sailboat"}
+    ] %>
+    
+    <% categories.forEach((category) => { %>
+      <a href="/listings?category=<%= category.name %>" class="filter-item d-flex flex-column align-items-center justify-content-center <%= currentCategory === category.name ? 'active' : '' %>">
+        <i data-lucide="<%= category.icon %>" class="category-icon"></i>
+        <p class="mt-2 mb-0 fw-medium category-label"><%= category.name %></p>
+      </a>
+    <% }) %>
+  </div>
+  
+  <!-- Right Action Buttons -->
+  <div class="ms-auto d-flex align-items-center gap-3">
+    <!-- Filters Button -->
+    <button class="btn border d-flex align-items-center gap-2 px-3 py-2 fw-medium shadow-sm transition-hover" style="border-radius: 12px; font-size: 0.85rem; height: max-content; background: white;" data-bs-toggle="modal" data-bs-target="#filtersModal">
+      <i class="fa-solid fa-sliders" style="font-size: 0.8rem;"></i> Filters
+    </button>
+    
+    <!-- Tax Toggle -->
+    <div class="tax-toggle d-flex align-items-center">
+      <div class="form-check form-switch d-flex align-items-center m-0">
+        <label class="form-check-label me-2 fw-medium text-dark" for="switchCheckDefault" style="font-size: 0.75rem; margin-top: 1px;">Display total before taxes</label>
+        <input class="form-check-input m-0 border-secondary custom-tax-switch" type="checkbox" role="switch" id="switchCheckDefault" style="cursor: pointer; transform: scale(0.85); width: 2em; height: 1em;">
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<!-- LISTINGS SCROLL SECTIONS -->
+<div class="mt-2 mb-5 pb-5">
+  
+  <% if (!allListings || allListings.length === 0) { %>
+    <div class="text-center mt-5 w-100">
+      <h4 class="text-dark fw-bold">No match found</h4>
+      <p class="text-secondary">Try adjusting your filters or search.</p>
+    </div>
+  <% } else { %>
+    
+    <!-- Helper to render a card -->
+    <% const renderCard = (listing, isGuestFav, sizeClass) => { %>
+      <div class="horizontal-card <%= sizeClass %>">
+        <a href="/listings/<%= listing._id %>" class="text-decoration-none">
+          <div class="card h-100 listing-card border-0 bg-transparent">
+            
+            <div class="position-relative">
+              <div class="ratio bg-light <%= sizeClass === 'card-lg' ? 'image-container-lg' : 'image-container-sm' %>">
+                <% if (listing.image && listing.image.url) { %>
+                  <img src="<%= listing.image.url %>" class="card-img-top object-fit-cover w-100 h-100 image-curved">
+                <% } else { %>
+                  <img src="https://images.unsplash.com/photo-1502672260266-1c1e52b154ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60" class="card-img-top object-fit-cover w-100 h-100 image-curved">
+                <% } %>
+              </div>
+              
+              <!-- Guest Favorite Badge --> 
+              <% if (isGuestFav) { %>
+              <div class="position-absolute top-0 start-0 m-2 px-2 py-1 bg-white shadow-sm fw-bold guest-fav-badge">
+                Guest favourite
+              </div>
+              <% } %>
+              
+              <!-- Heart Icon (Wishlist Toggle) -->
+              <% const isWishlisted = currentUser && currentUser.wishlist && currentUser.wishlist.includes(listing._id) %>
+              <div class="position-absolute heart-icon-btn d-flex align-items-center justify-content-center" data-id="<%= listing._id %>" style="top: 12px; right: 12px; z-index: 10; cursor: pointer; width: 32px; height: 32px; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                <i class="fa-solid fa-heart position-absolute text-black opacity-50" style="font-size: 1.5rem; filter: blur(0.5px); z-index: 1;"></i>
+                <i class="fa-heart position-relative <%= isWishlisted ? 'fa-solid wishlisted-heart' : 'fa-regular text-white' %>" 
+                   style="font-size: 1.4rem; z-index: 2; transition: color 0.2s ease;">
+                </i>
+              </div>
+            </div>
+            
+            <div class="card-body px-0 pt-2 pb-0">
+              <!-- First line: Title -->
+              <div class="card-title fw-semibold text-dark mb-0 text-truncate" style="font-size: 0.95rem;">
+                <%= listing.title %>
+              </div>
+              
+              <!-- Second line: Price + Rating -->
+              <div class="d-flex align-items-center text-secondary text-truncate mt-1" style="font-size: 0.9rem;">
+                <!-- E.g. 1 bed vs ₹x for 2 nights -->
+                <span>₹<%= listing.price?.toLocaleString("en-IN") || '0' %> / night</span>
+                <span class="mx-1">•</span>
+                <span><i class="fa-solid fa-star" style="font-size: 0.7rem;"></i> <%= (Math.random() * (5.0 - 4.7) + 4.7).toFixed(2) %></span>
+              </div>
+
+              <!-- Hidden Tax info for toggle -->
+              <div class="tax-info d-none mt-1 fw-bold" style="font-size: 0.8rem; color: #00A699;">· total includes taxes</div>
+            </div>
+            
+          </div>
+        </a>
+      </div>
+    <% } %>
+
+    <!-- SECTION 1: Recently viewed (LARGE CARDS) -->
+    <div class="section-container mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="font-size: 1.4rem;">
+          Recently viewed <i class="fa-solid fa-arrow-right fs-6"></i>
+        </h4>
+        <div class="nav-arrows d-none d-md-flex gap-2">
+          <button class="nav-btn"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="nav-btn"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      
+      <div class="d-flex overflow-auto horizontal-scroll-container pb-2">
+        <% allListings.slice(0, 5).forEach((listing, i) => { %>
+          <%= renderCard(listing, true, 'card-lg') %>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Popular homes (SMALL CARDS) -->
+    <% if (allListings.length > 5) { %>
+    <div class="section-container mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="font-size: 1.4rem;">
+          Popular homes <i class="fa-solid fa-arrow-right fs-6"></i>
+        </h4>
+        <div class="nav-arrows d-none d-md-flex gap-2">
+          <button class="nav-btn"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="nav-btn"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      
+      <div class="d-flex overflow-auto horizontal-scroll-container pb-2">
+        <% allListings.slice(5, 12).forEach((listing, i) => { %>
+          <%= renderCard(listing, true, 'card-sm') %>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- SECTION 3: Available this weekend (SMALL CARDS) -->
+    <% if (allListings.length > 10) { %>
+    <div class="section-container mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0 text-dark d-flex align-items-center gap-2" style="font-size: 1.4rem;">
+          Available this weekend <i class="fa-solid fa-arrow-right fs-6"></i>
+        </h4>
+        <div class="nav-arrows d-none d-md-flex gap-2">
+          <button class="nav-btn"><i class="fa-solid fa-chevron-left"></i></button>
+          <button class="nav-btn"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      
+      <div class="d-flex overflow-auto horizontal-scroll-container pb-2">
+        <% allListings.slice(10).forEach((listing, i) => { %>
+          <%= renderCard(listing, true, 'card-sm') %>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+  <% } %>
+</div>
+
+<!-- FILTERS MODAL -->
+<div class="modal fade" id="filtersModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg" style="border-radius: 16px; border: none;">
+      <div class="modal-header border-bottom position-relative py-3">
+        <button type="button" class="btn-close position-absolute start-0 ms-3" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.8rem;"></button>
+        <h5 class="modal-title w-100 text-center fw-bold" style="font-size: 1rem;">Filters</h5>
+      </div>
+      <div class="modal-body px-4 py-4">
+        
+        <form action="/listings" method="GET" id="filter-form">
+            <!-- Price Range Section -->
+            <div class="mb-4">
+                <h6 class="fw-bold mb-1 fs-5">Price range</h6>
+                <p class="text-secondary mb-4" style="font-size: 0.95rem;">Nightly prices before fees and taxes</p>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <div class="form-floating w-50">
+                        <input type="number" class="form-control" name="minPrice" id="minPriceInp" placeholder="Minimum" style="border-radius: 12px; border-color: #B0B0B0;" min="0">
+                        <label for="minPriceInp" class="text-secondary" style="font-size: 0.85rem;">Minimum</label>
+                    </div>
+                    <div class="text-secondary">—</div>
+                    <div class="form-floating w-50">
+                        <input type="number" class="form-control" name="maxPrice" id="maxPriceInp" placeholder="Maximum" style="border-radius: 12px; border-color: #B0B0B0;" min="0">
+                        <label for="maxPriceInp" class="text-secondary" style="font-size: 0.85rem;">Maximum</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top">
+                <button type="reset" class="btn text-dark text-decoration-underline p-0 fw-bold custom-hover" style="background: transparent; border: none;">Clear all</button>
+                <button type="submit" class="btn btn-dark px-4 py-2 fw-bold" style="border-radius: 8px;">Show homes</button>
+            </div>
+        </form>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN MAP OVERLAY -->
+<div id="index-map-container" class="d-none position-fixed top-0 start-0 w-100 h-100 bg-white" style="z-index: 1040; margin-top: 80px;">
+  <div id="index-map" class="w-100 h-100"></div>
+</div>
+
+<!-- SHOW MAP / SHOW LIST TOGGLE BUTTON -->
+<button id="map-toggle-btn" class="btn btn-dark rounded-pill fw-bold shadow-lg d-flex align-items-center gap-2 position-fixed z-3" style="bottom: 40px; left: 50%; transform: translateX(-50%); padding: 12px 24px; z-index: 1050; font-size: 0.95rem;">
+  <span>Show map</span>
+  <i class="fa-solid fa-map"></i>
+</button>
+
+<!-- Hidden Data Storage for Map -->
+<script id="listings-data" type="application/json">
+  <%- JSON.stringify(allListings) %>
+</script>
+
+<script>
+  // Parse all listings safely
+  const allListingsData = JSON.parse(document.getElementById('listings-data').textContent);
+  
+  let mapInstance = null;
+  const toggleBtn = document.getElementById('map-toggle-btn');
+  const mapContainer = document.getElementById('index-map-container');
+  const listingsScrollArea = document.querySelector('.pb-5'); // specific container
+  
+  toggleBtn.addEventListener('click', () => {
+    const isShowingMap = !mapContainer.classList.contains('d-none');
+    
+    if (isShowingMap) {
+      // Hide map, show listings
+      mapContainer.classList.add('d-none');
+      document.body.style.overflow = 'auto'; // restore scroll
+      toggleBtn.innerHTML = `<span>Show map</span> <i class="fa-solid fa-map"></i>`;
+    } else {
+      // Show map, hide background scroll (optional, but cleaner)
+      mapContainer.classList.remove('d-none');
+      document.body.style.overflow = 'hidden'; // lock background scroll
+      toggleBtn.innerHTML = `<span>Show list</span> <i class="fa-solid fa-list"></i>`;
+      
+      // Initialize map only when first opened
+      if (!mapInstance) {
+        initMap();
+      }
+      
+      // Trigger resize to fix Leaflet rendering bugs inside hidden containers
+      setTimeout(() => { if (mapInstance) mapInstance.invalidateSize(); }, 100);
+    }
+  });
+  
+  function initMap() {
+    // Default center (New Delhi roughly or dynamic based on listings)
+    let center = [28.6139, 77.2090];
+    if (allListingsData.length > 0 && allListingsData[0].geometry && allListingsData[0].geometry.coordinates) {
+        center = [allListingsData[0].geometry.coordinates[1], allListingsData[0].geometry.coordinates[0]];
+    }
+    
+    // Create map
+    mapInstance = L.map('index-map').setView(center, 4); // zoom out to see world/country
+    
+    // Load tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(mapInstance);
+    
+    // Create bounds to auto-fit all markers
+    const bounds = L.latLngBounds();
+    
+    // Plot markers
+    allListingsData.forEach(listing => {
+        if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2) {
+            const lat = listing.geometry.coordinates[1];
+            const lng = listing.geometry.coordinates[0];
+            const latLng = [lat, lng];
+            
+            // Custom Price Label Marker
+            const priceHtml = `<div class="bg-white px-3 py-1 shadow-sm fw-bold rounded-pill text-dark" style="border: 1px solid #ddd; transform: translateX(-50%); white-space: nowrap; font-size: 0.95rem;">₹${listing.price.toLocaleString("en-IN")}</div>`;
+            
+            const priceIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: priceHtml,
+                iconSize: [0, 0] // the CSS will size it
+            });
+            
+            // Popup HTML matching listing card
+            const popupHtml = `
+              <div class="card border-0" style="width: 220px;">
+                <img src="${listing.image.url}" class="card-img-top object-fit-cover rounded-3" style="height: 140px;">
+                <div class="card-body px-1 py-2">
+                  <h6 class="fw-bold mb-1 text-truncate">${listing.title}</h6>
+                  <p class="text-secondary mb-0" style="font-size: 0.85rem;">${listing.location}, ${listing.country}</p>
+                  <p class="fw-bold mt-1 mb-0" style="font-size: 0.9rem;">₹${listing.price.toLocaleString("en-IN")} <span class="fw-normal">night</span></p>
+                </div>
+                <a href="/listings/${listing._id}" class="stretched-link"></a>
+              </div>
+            `;
+            
+            const marker = L.marker(latLng, { icon: priceIcon }).addTo(mapInstance);
+            
+            // Hover effect on marker
+            marker.on('mouseover', function(e) {
+                const iconDiv = e.target._icon.querySelector('.bg-white');
+                if(iconDiv) {
+                    iconDiv.classList.remove('bg-white', 'text-dark');
+                    iconDiv.classList.add('text-white');
+                    iconDiv.style.backgroundColor = 'var(--primary)';
+                    iconDiv.style.transform = 'translateX(-50%) scale(1.1)';
+                    iconDiv.style.zIndex = '1000';
+                }
+            });
+            marker.on('mouseout', function(e) {
+                const iconDiv = e.target._icon.querySelector('.text-white');
+                if(iconDiv && !e.target.isPopupOpen()) {
+                    iconDiv.style.backgroundColor = '';
+                    iconDiv.classList.remove('text-white');
+                    iconDiv.classList.add('bg-white', 'text-dark');
+                    iconDiv.style.transform = 'translateX(-50%) scale(1)';
+                    iconDiv.style.zIndex = '';
+                }
+            });
+            
+            marker.bindPopup(popupHtml, {
+              className: 'custom-popup',
+              minWidth: 220
+            });
+            
+            bounds.extend(latLng);
+        }
+    });
+    
+    // Fit map to visible bounds
+    if (allListingsData.length > 0) {
+        mapInstance.fitBounds(bounds, { padding: [50, 50], maxZoom: 10 });
+    }
+  }
+</script>
+
+<style>
+/* Category Navigation Bar */
+.filters-container {
+  gap: 28px; /* Proper equal spacing requested */
+  padding: 10px 0;
+  scrollbar-width: none; /* Firefox */
+  scroll-behavior: smooth;
+}
+.filters-container::-webkit-scrollbar {
+  display: none; /* Safari/Chrome */
+}
+.filter-item {
+  text-decoration: none;
+  color: #717171;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  min-width: max-content;
+  outline: none;
+}
+.category-icon {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.5px;
+  transition: all 0.2s ease;
+}
+.category-label {
+  font-size: 0.8rem;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.2s ease;
+}
+
+/* Hover State */
+.filter-item:hover {
+  color: #222222;
+  border-bottom: 2px solid #DDDDDD;
+  transform: translateY(-2px); /* Micro-interaction: slight upward movement */
+}
+.filter-item:hover .category-icon {
+  transform: scale(1.1); /* Micro-interaction: scale icon */
+}
+
+/* Active State */
+.filter-item.active {
+  color: #222222;
+  border-bottom: 2px solid #FF5A5F;
+}
+.filter-item.active .category-icon {
+  color: #FF5A5F;
+}
+
+.tax-toggle {
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 6px 12px;
+  background-color: white;
+  white-space: nowrap;
+  height: max-content;
+}
+
+.custom-tax-switch:checked {
+  background-color: #00A699 !important;
+  border-color: #00A699 !important;
+}
+
+/* Horizontal Scroll Sections */
+.horizontal-scroll-container {
+  gap: 1.25rem;
+  scrollbar-width: none; /* Firefox */
+  scroll-behavior: smooth;
+}
+.horizontal-scroll-container::-webkit-scrollbar {
+  display: none; /* Safari */
+}
+
+/* LARGE CARDS (Recently Viewed) */
+.horizontal-card.card-lg {
+  min-width: 260px;
+  width: 260px;
+  flex: 0 0 auto;
+}
+@media (min-width: 768px) {
+  .horizontal-card.card-lg {
+    min-width: 300px;
+    width: 300px;
+  }
+}
+.image-container-lg {
+  aspect-ratio: 1/1; /* Square */
+}
+
+/* SMALL CARDS (Other Sections) */
+.horizontal-card.card-sm {
+  min-width: 200px;
+  width: 200px;
+  flex: 0 0 auto;
+}
+@media (min-width: 768px) {
+  .horizontal-card.card-sm {
+    min-width: 230px;
+    width: 230px;
+  }
+}
+.image-container-sm {
+  aspect-ratio: 4/3; /* Widescreen landscape */
+}
+
+.image-curved {
+  border-radius: 14px;
+  transition: transform 0.4s ease;
+}
+.listing-card:hover .image-curved {
+  transform: scale(1.04);
+}
+
+.guest-fav-badge {
+  border-radius: 20px;
+  font-size: 0.75rem;
+  color: #222;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+
+.heart-icon {
+  top: 10px;
+  right: 12px;
+  font-size: 1.2rem;
+  transition: transform 0.2s;
+}
+.heart-icon:hover {
+  transform: scale(1.1);
+}
+
+.heart-icon-btn.active .fa-heart,
+.wishlisted-heart {
+  color: #FF385C !important;
+}
+
+.nav-btn {
+  background: white;
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-dark);
+  transition: all 0.2s;
+}
+.nav-btn:hover {
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  transform: scale(1.05);
+}
+</style>
+
+<script>
+  // Initialize Lucide Outline Icons
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+
+  // Tax toggle logic
+  const taxSwitch = document.getElementById("switchCheckDefault");
+  if(taxSwitch) {
+    taxSwitch.addEventListener("change", () => {
+      const taxInfoList = document.querySelectorAll(".tax-info");
+      taxInfoList.forEach(info => {
+        if(taxSwitch.checked) {
+          info.classList.remove('d-none');
+        } else {
+          info.classList.add('d-none');
+        }
+      });
+    });
+  }
+
+  // Horizontal Scroll Arrows logic
+  document.querySelectorAll('.section-container').forEach(section => {
+    const container = section.querySelector('.horizontal-scroll-container');
+    const btnLeft = section.querySelectorAll('.nav-btn')[0];
+    const btnRight = section.querySelectorAll('.nav-btn')[1];
+    
+    if (btnLeft && btnRight && container) {
+      btnLeft.addEventListener('click', () => {
+        container.scrollBy({ left: -300, behavior: 'smooth' });
+      });
+      btnRight.addEventListener('click', () => {
+        container.scrollBy({ left: 300, behavior: 'smooth' });
+      });
+    }
+  });
+</script>

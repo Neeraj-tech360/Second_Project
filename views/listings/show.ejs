@@ -1,0 +1,406 @@
+<% layout('layouts/boilerplate') %>
+
+<!-- Unified Max-width Container for perfect alignment -->
+<div class="mx-auto" style="max-width: 1120px; padding: 0 1rem;">
+
+  <!-- TITLE AND HEADER -->
+  <div class="mt-4 mb-4">
+    <h1 class="show-title mb-2 fw-bold" style="font-size: 1.8rem; color: #222; letter-spacing: -0.5px;"><%= listing.title || "Unique Stay" %></h1>
+    <div class="d-flex flex-wrap align-items-center show-subtitle text-dark fw-medium" style="font-size: 0.95rem; gap: 8px;">
+      <span><i class="fa-solid fa-star" style="font-size:0.8rem;"></i> <%= (Math.random() * (5.0 - 4.5) + 4.5).toFixed(2) %></span>
+      <span>·</span>
+      <span class="text-decoration-underline fw-bold"><%= listing.reviews?.length || 0 %> reviews</span>
+      <span>·</span>
+      <span class="text-secondary"><i class="fa-solid fa-medal"></i> Superhost</span>
+      <span>·</span>
+      <span class="text-decoration-underline fw-bold"><%= listing.location %>, <%= listing.country %></span>
+    </div>
+  </div>
+
+  <!-- IMAGE GALLERY (Airbnb 5-Image Grid) -->
+  <div class="position-relative mb-5">
+    <div class="gallery-grid d-none d-md-grid">
+      <div class="gallery-item-1">
+        <img id="mainImage" src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1502672260266-1c1e52b154ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80' %>" class="w-100 h-100 object-fit-cover" style="transition: all 0.3s ease;" alt="listing_image"/>
+      </div>
+      <div class="gallery-item-2">
+        <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100 h-100 object-fit-cover thumbnail-img" style="transition: all 0.3s ease;" alt="room_2"/>
+      </div>
+      <div class="gallery-item-3">
+        <img src="https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100 h-100 object-fit-cover thumbnail-img" style="transition: all 0.3s ease;" alt="room_3"/>
+      </div>
+      <div class="gallery-item-4">
+        <img src="https://images.unsplash.com/photo-1484154218962-a197022b5858?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100 h-100 object-fit-cover thumbnail-img" style="transition: all 0.3s ease;" alt="room_4"/>
+      </div>
+      <div class="gallery-item-5">
+        <img src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="w-100 h-100 object-fit-cover thumbnail-img" style="transition: all 0.3s ease;" alt="room_5"/>
+      </div>
+    </div>
+
+    <!-- Mobile Image -->
+    <div class="d-block d-md-none w-100 rounded-4 overflow-hidden">
+       <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1502672260266-1c1e52b154ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80' %>" class="w-100" style="height: 350px; object-fit: cover;" alt="listing_image"/>
+    </div>
+    
+    <button class="btn btn-light position-absolute border-dark fw-bold btn-show-photos shadow-sm" style="bottom: 25px; right: 25px; border-radius: 8px; width: max-content; z-index: 10;">
+      <i class="fa-solid fa-braille me-2"></i> Show all photos
+    </button>
+  </div>
+
+  <!-- Hidden Data Vaults -->
+  <div id="app-data" class="d-none" data-base-price="<%= listing.price || 0 %>" data-map-token="<%= process.env.MAP_TOKEN %>"></div>
+  
+  <script id="bookings-data" type="application/json">
+    <%- JSON.stringify(typeof bookings !== 'undefined' ? bookings : []) %>
+  </script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Gallery Swapping
+      const mainImg = document.getElementById("mainImage");
+      const thumbnails = document.querySelectorAll(".thumbnail-img");
+      thumbnails.forEach(thumb => {
+        thumb.addEventListener("click", function() {
+          const tempSrc = mainImg.src;
+          mainImg.src = this.src;
+          this.src = tempSrc;
+        });
+      });
+
+      // --- NEW: FLATPICKR BOOKING & PRICE CALCULATION ---
+      const checkInInput = document.getElementById("checkIn");
+      const checkOutInput = document.getElementById("checkOut");
+      const checkInDisplay = document.getElementById("checkInDisplay");
+      const checkOutDisplay = document.getElementById("checkOutDisplay");
+      const nightsDisplay = document.getElementById("nights-display");
+      const stayPriceDisplay = document.getElementById("stay-price-display");
+      const serviceFeeDisplay = document.getElementById("service-fee-display");
+      const totalPriceDisplay = document.getElementById("total-price-display");
+      const totalPriceInput = document.getElementById("totalPriceInput");
+      
+      const appDataElem = document.getElementById("app-data");
+      const basePrice = Number(appDataElem.dataset.basePrice);
+      
+      // Parse injected bookings from backend to disable dates
+      const bookingsData = JSON.parse(document.getElementById('bookings-data').textContent);
+      const disabledDates = bookingsData.map(b => ({
+          from: new Date(b.checkIn),
+          to: new Date(b.checkOut)
+      }));
+
+      // Initialize Flatpickr
+      flatpickr("#datePicker", {
+        mode: "range",
+        minDate: "today",
+        showMonths: window.innerWidth > 768 ? 2 : 1, // 2 months on desktop, 1 on mobile
+        disable: disabledDates,
+        onChange: function(selectedDates) {
+          if (selectedDates.length === 2) {
+            checkInDisplay.innerText = selectedDates[0].toLocaleDateString('en-GB');
+            checkOutDisplay.innerText = selectedDates[1].toLocaleDateString('en-GB');
+            checkInDisplay.style.color = "#222";
+            checkOutDisplay.style.color = "#222";
+            
+            checkInInput.value = selectedDates[0].toISOString();
+            checkOutInput.value = selectedDates[1].toISOString();
+            
+            calculatePrice(selectedDates[0], selectedDates[1]);
+          } else if (selectedDates.length === 1) {
+            checkInDisplay.innerText = selectedDates[0].toLocaleDateString('en-GB');
+            checkInDisplay.style.color = "#222";
+            checkOutDisplay.innerText = "Add date";
+            checkOutDisplay.style.color = "#717171";
+            
+            checkInInput.value = selectedDates[0].toISOString();
+            checkOutInput.value = "";
+          }
+        }
+      });
+      
+      function calculatePrice(inDate, outDate) {
+          if (!inDate || !outDate) return;
+          const diffTime = Math.abs(outDate - inDate);
+          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+          
+          if(diffDays === 0) return; // Must be at least 1 night
+
+          nightsDisplay.innerText = diffDays;
+          
+          const stayPrice = basePrice * diffDays;
+          stayPriceDisplay.innerText = stayPrice.toLocaleString('en-IN');
+          
+          const serviceFee = Math.floor(stayPrice * 0.15); // 15% Airbnb fee
+          serviceFeeDisplay.innerText = serviceFee.toLocaleString('en-IN');
+          
+          const total = stayPrice + serviceFee;
+          totalPriceDisplay.innerText = total.toLocaleString('en-IN');
+          totalPriceInput.value = total;
+      }
+    });
+  </script>
+
+  <style>
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 250px 250px;
+      gap: 8px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .gallery-item-1 { grid-column: 1 / 2; grid-row: 1 / 3; }
+    .gallery-item-2 { grid-column: 2 / 3; grid-row: 1 / 2; }
+    .gallery-item-3 { grid-column: 3 / 4; grid-row: 1 / 2; }
+    .gallery-item-4 { grid-column: 2 / 3; grid-row: 2 / 3; }
+    .gallery-item-5 { grid-column: 3 / 4; grid-row: 2 / 3; }
+    .gallery-grid img { transition: filter 0.2s; cursor: pointer; }
+    .gallery-grid:hover img { filter: brightness(0.85); }
+    .gallery-grid img:hover { filter: brightness(1); }
+  </style>
+
+  <!-- CONTENT TWO COLUMNS -->
+  <div class="row d-flex justify-content-between">
+    <!-- LEFT COLUMN: Details -->
+    <div class="col-12 col-md-7 pe-md-5">
+      
+      <!-- Host Section -->
+      <div class="host-section d-flex justify-content-between align-items-center mb-1">
+        <div>
+          <h2 class="host-title fw-bold" style="font-size:1.4rem;">Entire home hosted by <%= listing.owner?.username || "Superhost" %></h2>
+          <p class="text-secondary mb-0 mt-1" style="font-size:1.05rem;">6 guests · 3 bedrooms · 4 beds · 2 baths</p>
+        </div>
+        <div style="width: 50px; height: 50px; border-radius: 50%; background-color: #222; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.2rem;">
+          <%= (listing.owner?.username || "S").charAt(0).toUpperCase() %>
+        </div>
+      </div>
+
+      <!-- Highlights -->
+      <div class="py-4 border-bottom border-light">
+        <div class="d-flex mb-4 gap-4 align-items-start">
+          <i class="fa-solid fa-medal fs-4 text-dark mt-1"></i>
+          <div>
+            <h6 class="fw-bold mb-1 fs-5"><%= listing.owner?.username || "Host" %> is a Superhost</h6>
+            <p class="text-secondary mb-0" style="font-size: 0.95rem;">Superhosts are experienced, highly rated hosts who are committed to providing great stays for guests.</p>
+          </div>
+        </div>
+        <div class="d-flex mb-4 gap-4 align-items-start">
+          <i class="fa-solid fa-door-open fs-4 text-dark mt-1"></i>
+          <div>
+            <h6 class="fw-bold mb-1 fs-5">Self check-in</h6>
+            <p class="text-secondary mb-0" style="font-size: 0.95rem;">Check yourself in with the lockbox.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-4 align-items-start">
+          <i class="fa-regular fa-calendar-xmark fs-4 text-dark mt-1"></i>
+          <div>
+            <h6 class="fw-bold mb-1 fs-5">Free cancellation before 48 hours</h6>
+            <p class="text-secondary mb-0" style="font-size: 0.95rem;">Get a full refund if you change your mind.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AirCover -->
+      <div class="py-4 border-bottom border-light">
+        <h2 style="font-size:1.8rem; color:#00A699; font-weight:800; letter-spacing:-1px;">stay<span style="color:#222;">cover</span></h2>
+        <p class="text-secondary mt-3" style="font-size:1.05rem;">Every booking includes free protection from Host cancellations, listing inaccuracies, and other issues like trouble checking in.</p>
+        <a href="#" class="text-dark fw-bold text-decoration-underline pb-1">Learn more</a>
+      </div>
+
+      <!-- Description -->
+      <div class="py-4 border-bottom border-light">
+        <p class="card-text text-dark" style="font-size: 1.05rem; line-height: 1.6;"><%= listing.description || "No Description available." %></p>
+        <a href="#" class="text-dark fw-bold text-decoration-underline mt-2 d-inline-block" style="font-size:1rem;">Show more ></a>
+      </div>
+
+      <!-- Admin Actions (Edit/Delete) -->
+      <% if(currentUser && listing.owner?._id && listing.owner._id.equals(currentUser._id)){ %>
+        <div class="py-4 border-bottom border-light d-flex gap-3">
+          <a href="/listings/<%= listing._id %>/edit" class="btn btn-dark px-4 py-2 fs-5 fw-bold rounded-3">Edit Listing</a>
+          <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="d-inline">
+            <button class="btn btn-outline-danger px-4 py-2 fs-5 fw-bold rounded-3">Delete</button>
+          </form>
+        </div>
+      <% } %>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Sticky Reservation Card -->
+    <div class="col-12 col-md-5 col-lg-4 mt-4 mt-md-0 position-relative">
+      <div class="reservation-card bg-white mx-auto shadow-sm" style="max-width:380px;">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+          <div>
+            <span class="price-display">₹ <%= listing.price?.toLocaleString("en-IN") || '0' %></span>
+            <span class="price-night">night</span>
+          </div>
+          <div class="show-subtitle text-dark fw-medium" style="text-decoration: none; font-size: 0.95rem;">
+            <i class="fa-solid fa-star" style="font-size:0.75rem;"></i> <span class="fw-bold">4.8</span> · <span class="text-secondary text-decoration-underline"><%= listing.reviews?.length || 0 %> reviews</span>
+          </div>
+        </div>
+
+        <form action="/listings/<%= listing._id %>/bookings" method="POST" id="booking-form">
+          <div class="border rounded-4 mb-3" style="border-color:#b0b0b0 !important; overflow:hidden;">
+            <div class="d-flex border-bottom position-relative position-relative" style="border-color:#b0b0b0 !important; cursor: pointer;">
+              
+              <!-- Invisible Flatpickr Overlay -->
+              <input type="text" id="datePicker" class="position-absolute w-100 h-100 opacity-0" style="cursor:pointer; z-index:10; left: 0; top: 0;" placeholder="Select dates">
+              
+              <!-- Hidden Inputs for form submission -->
+              <input type="hidden" id="checkIn" name="booking[checkIn]" required>
+              <input type="hidden" id="checkOut" name="booking[checkOut]" required>
+
+              <div class="w-50 p-2 ps-3 border-end" style="border-color:#b0b0b0 !important;">
+                <label style="font-size:0.65rem; font-weight:800; display:block;">CHECK-IN</label>
+                <div id="checkInDisplay" style="font-size:0.9rem; color:#717171; min-height: 20px;">Add date</div>
+              </div>
+              <div class="w-50 p-2 ps-3">
+                <label style="font-size:0.65rem; font-weight:800; display:block;">CHECKOUT</label>
+                <div id="checkOutDisplay" style="font-size:0.9rem; color:#717171; min-height: 20px;">Add date</div>
+              </div>
+            </div>
+            <div class="p-2 ps-3 position-relative" style="cursor:pointer; padding-bottom: 8px !important;">
+              <label for="guests" style="font-size:0.65rem; font-weight:800; display:block; margin-bottom: 2px;">GUESTS</label>
+              <select id="guests" name="booking[guests]" class="border-0 bg-transparent w-100 p-0" style="font-size:0.95rem; outline:none; color:#222; appearance:none;">
+                <option value="1">1 guest</option>
+                <option value="2">2 guests</option>
+                <option value="3">3 guests</option>
+                <option value="4">4 guests</option>
+                <option value="5">5 guests</option>
+                <option value="6">6 guests</option>
+              </select>
+              <i class="fa-solid fa-chevron-down position-absolute" style="right: 15px; top: 50%; color: #222; font-size: 0.9rem; pointer-events: none;"></i>
+            </div>
+          </div>
+          
+          <input type="hidden" name="booking[totalPrice]" id="totalPriceInput" value="">
+          
+          <button type="submit" class="btn text-white w-100 py-3 mb-3 fs-5 shadow-sm" style="background-color: #00A699; border-radius:10px !important; font-weight: 600;">Reserve</button>
+        </form>
+        
+        <p class="text-center text-secondary mb-4" style="font-size:0.9rem;">You won't be charged yet</p>
+
+        <div class="d-flex justify-content-between mb-2" style="font-size:1.05rem; color:#222;">
+          <span class="text-decoration-underline">₹ <%= listing.price?.toLocaleString("en-IN") || '0' %> x <span id="nights-display">0</span> nights</span>
+          <span>₹ <span id="stay-price-display">0</span></span>
+        </div>
+        <div class="d-flex justify-content-between mb-4 pb-3 border-bottom border-light" style="font-size:1.05rem; color:#222;">
+          <span class="text-decoration-underline">StayHub service fee</span>
+          <span>₹ <span id="service-fee-display">0</span></span>
+        </div>
+        <div class="d-flex justify-content-between fw-bold" style="font-size:1.15rem; color:#222;">
+          <span>Total before taxes</span>
+          <span>₹ <span id="total-price-display">0</span></span>
+        </div>
+        
+  </div>
+</div>
+
+<!-- MAP SECTION -->
+<div class="mt-5 border-top border-light pt-5 pb-5">
+  <div>
+    <h3 class="mb-2 fw-bold fs-4">Where you'll be</h3>
+    <p class="text-secondary mb-4 fs-5"><%= listing.location %>, <%= listing.country %></p>
+    <div id="map"></div>
+  </div>
+</div>
+
+<!-- REVIEWS SECTION -->
+<div class="mt-2 mb-5 border-top border-light pt-5">
+  <div>
+    
+    <div class="d-flex align-items-center mb-4 gap-2">
+      <i class="fa-solid fa-star" style="font-size: 1.5rem;"></i>
+      <h3 class="fw-bold mb-0 fs-3"> 4.8 · <%= listing.reviews?.length || 0 %> reviews</h3>
+    </div>
+
+    <!-- Showing Reviews in 2-column Grid -->
+    <div class="row g-4 mt-2 mb-5">
+      <% if(listing.reviews && listing.reviews.length > 0){ %>
+        <% for(let review of listing.reviews){ %>
+          <div class="col-12 col-md-6">
+            <div class="review-card border-0 p-0 h-100 pe-md-4">
+              <div class="d-flex align-items-center mb-3">
+                <div style="width: 48px; height: 48px; border-radius: 50%; background-color: #222; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem;" class="me-3 shadow-sm">
+                  <%= (review.author?.username || "A").charAt(0).toUpperCase() %>
+                </div>
+                <div>
+                  <div class="review-author text-dark fw-bold fs-6"><%= review.author?.username || "Anonymous User" %></div>
+                  <div class="review-date text-secondary mb-0" style="font-size: 0.9rem;"><%= new Date(review.createdAt || Date.now()).toLocaleString('default', { month: 'long', year: 'numeric' }) %></div>
+                </div>
+              </div>
+              <div class="d-flex gap-1 mb-2">
+                <% for(let i=1; i<=5; i++) { %>
+                   <% if(i <= review.rating) { %>
+                     <i class="fa-solid fa-star" style="font-size: 0.8rem; color:#222;"></i>
+                   <% } else { %>
+                     <i class="fa-solid fa-star" style="font-size: 0.8rem; color:#ddd;"></i>
+                   <% } %>
+                <% } %>
+              </div>
+              <p class="text-dark mt-2" style="font-size:1.05rem; line-height: 1.5;"><%= review.comment %></p>
+
+              <% if(currentUser && review.author?._id?.toString() === currentUser._id.toString()){ %>
+                <form action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST" class="mt-3">
+                  <button class="btn btn-sm text-decoration-underline text-dark bg-transparent border-0 p-0 fw-bold">Delete review</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <p class="text-secondary fs-5">No reviews (yet).</p>
+      <% } %>
+    </div>
+
+    <!-- Review Form (Bottom for cleaner layout) -->
+    <% if(currentUser){ %>
+      <div class="mt-5 pt-4 border-top border-light">
+        <div class="p-4 rounded-4" style="background-color: #f7f7f9; max-width: 600px;">
+          <h4 class="fw-bold mb-1 fs-5" style="color: #222;">Leave a Review</h4>
+          <p class="text-secondary mb-4" style="font-size: 0.95rem;">Share your experience with future guests.</p>
+          
+          <form action="/listings/<%= listing._id %>/reviews" method="POST" class="needs-validation" novalidate>
+            <div class="mb-4">
+              <label class="form-label text-dark fw-semibold mb-2" style="font-size: 0.95rem;">Overall Rating</label>
+              <div class="d-flex">
+                <fieldset class="starability-slot m-0">
+                  <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="1" checked aria-label="No rating." />
+                  <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                  <label for="first-rate1" title="Terrible">1 star</label>
+                  <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                  <label for="first-rate2" title="Not good">2 stars</label>
+                  <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                  <label for="first-rate3" title="Average">3 stars</label>
+                  <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                  <label for="first-rate4" title="Very good">4 stars</label>
+                  <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                  <label for="first-rate5" title="Amazing">5 stars</label>
+                </fieldset>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label text-dark fw-semibold mb-2" style="font-size: 0.95rem;">Details</label>
+              <textarea name="review[comment]" class="form-control form-control-lg bg-white" rows="4" placeholder="What was the highlight of your stay?" required style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem; resize: none; box-shadow: 0 1px 2px rgba(0,0,0,0.02);"></textarea>
+              <div class="invalid-feedback">Please share some details about your experience.</div>
+            </div>
+
+            <button class="btn btn-airbnb px-4 py-2 fs-6 shadow-sm" style="border-radius: 12px !important; min-width: 140px;">Submit Review</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+    
+  </div>
+</div>
+
+</div> <!-- CLoses the unified max-width container -->
+
+<!-- Map Script -->
+<script id="listing-data" type="application/json">
+  <%- JSON.stringify(listing) %>
+</script>
+<script>
+  const mapToken = document.getElementById('app-data').dataset.mapToken;
+  const listing = JSON.parse(document.getElementById('listing-data').textContent);
+</script>
+<script src="/js/map.js"></script>

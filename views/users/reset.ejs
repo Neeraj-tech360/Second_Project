@@ -1,0 +1,38 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row mt-5 mb-5 justify-content-center">
+  <div class="col-12 col-md-8 col-lg-5">
+    
+    <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+      
+      <!-- Header -->
+      <div class="bg-white px-5 pt-4 pb-3 border-bottom text-center">
+        <h3 class="fw-bold mb-1" style="color: #222; font-size: 1.6rem;">Reset Password</h3>
+        <p class="text-secondary mb-0" style="font-size: 0.95rem;">Create a new secure password</p>
+      </div>
+
+      <!-- Form Body -->
+      <div class="card-body px-5 py-4 bg-white">
+        <form action="/users/reset/<%= token %>" method="POST" class="needs-validation" novalidate>
+            
+            <div class="mb-4">
+              <label for="password" class="form-label fw-semibold" style="font-size: 0.9rem;">New Password</label>
+              <input name="password" id="password" type="password" placeholder="Enter new password" class="form-control form-control-lg bg-light" style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;" required minlength="6">
+              <div class="invalid-feedback">Password must be at least 6 characters.</div>
+            </div>
+
+            <div class="mb-5">
+              <label for="confirm" class="form-label fw-semibold" style="font-size: 0.9rem;">Confirm Password</label>
+              <input name="confirm" id="confirm" type="password" placeholder="Confirm new password" class="form-control form-control-lg bg-light" style="border: 1px solid #EBEBEB; border-radius: 12px; font-size: 0.95rem;" required minlength="6">
+              <div class="invalid-feedback">Please confirm your password.</div>
+            </div>
+
+            <button class="btn btn-airbnb w-100 py-3 fs-5 shadow-sm" style="border-radius: 12px !important;">Update Password</button>
+            
+        </form>
+      </div>
+      
+    </div>
+    
+  </div>
+</div>

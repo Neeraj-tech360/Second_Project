@@ -1,0 +1,162 @@
+:root {
+  --airbnb-pink: #FF385C;
+  --airbnb-pink-hover: #D70466;
+  --text-dark: #222222;
+  --text-gray: #717171;
+  --border-light: #DDDDDD;
+  --hover-gray: #F7F7F7;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.05);
+  --shadow-md: 0 6px 16px rgba(0,0,0,0.12);
+  --shadow-lg: 0 8px 28px rgba(0,0,0,0.28);
+}
+
+body {
+  font-family: 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, Roboto, sans-serif !important;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  color: var(--text-dark);
+}
+
+.container {
+  flex: 1;
+  max-width: 1440px !important;
+  padding: 0 40px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 24px;
+  }
+}
+
+/* NAVBAR */
+.navbar {
+  height: 80px;
+  background-color: white;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.nav-link {
+  color: var(--text-dark) !important;
+  font-weight: 500;
+  padding: 0.5rem 1rem !important;
+  border-radius: 21px;
+}
+
+.nav-link:hover {
+  background-color: var(--hover-gray);
+}
+
+/* Search Bar */
+.search-container {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border-light);
+  border-radius: 40px;
+  padding: 8px 8px 8px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease;
+  width: 350px;
+  justify-content: space-between;
+}
+
+.search-container:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.search-inp {
+  border: none;
+  outline: none;
+  box-shadow: none;
+  width: 100%;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.search-btn {
+  background-color: var(--airbnb-pink) !important;
+  color: white !important;
+  border-radius: 50% !important;
+  width: 32px;
+  height: 32px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.search-btn:hover {
+  background-color: var(--airbnb-pink-hover) !important;
+}
+
+/* FOOTER */
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 40px;
+  background-color: #F7F7F7;
+  border-top: 1px solid var(--border-light);
+  font-size: 14px;
+  color: var(--text-dark);
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.f-info {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.f-info-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.f-info-links a {
+  text-decoration: none;
+  color: var(--text-dark);
+}
+
+.f-info-links a:hover {
+  text-decoration: underline;
+}
+
+.f-info-socials i {
+  cursor: pointer;
+}
+
+.f-info-socials i:hover {
+  color: var(--text-gray);
+}
+
+/* COMMON OVERRIDES */
+.btn-airbnb {
+  background-color: var(--airbnb-pink) !important;
+  color: white !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  padding: 0.8rem 1.5rem !important;
+  border: none !important;
+  transition: opacity 0.2s;
+}
+
+.btn-airbnb:hover {
+  opacity: 0.9;
+}
+
+/* CARDS GENERALLY */
+.card {
+  border: none !important;
+}
+
+/* MAP STYLING */
+#map {
+  height: 480px;
+  width: 100%;
+  border-radius: 12px;
+}

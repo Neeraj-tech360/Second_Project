@@ -1,0 +1,52 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="row mt-5 mb-5 justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    
+    <div class="card shadow-sm border-0" style="border-radius: 16px;">
+        <div class="card-body p-4 p-md-5">
+            <h2 class="fw-bold mb-4 text-dark text-center" style="letter-spacing: -0.5px;">Account Settings</h2>
+            
+            <form action="/users/profile?_method=PUT" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+              
+              <!-- Core Data (Read Only) -->
+              <div class="mb-4 text-center">
+                  <!-- Avatar Preview -->
+                  <div class="position-relative mx-auto mb-3" style="width: 120px; height: 120px; border-radius: 50%; overflow: hidden; background-color: #222; display: flex; align-items: center; justify-content: center; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                      <% if (activeUser.avatar && activeUser.avatar.url) { %>
+                          <img src="<%= activeUser.avatar.url %>" class="w-100 h-100 object-fit-cover">
+                      <% } else { %>
+                          <span class="text-white fw-bold" style="font-size: 3rem;"><%= activeUser.username.charAt(0).toUpperCase() %></span>
+                      <% } %>
+                  </div>
+                  
+                  <h4 class="fw-bold mb-1"><%= activeUser.username %></h4>
+                  <p class="text-secondary mb-0"><%= activeUser.email %></p>
+              </div>
+              
+              <hr class="mb-4">
+
+              <!-- Bio -->
+              <div class="mb-4">
+                <label for="bio" class="form-label fw-bold text-dark" style="font-size: 0.95rem;">About</label>
+                <textarea name="bio" id="bio" rows="4" class="form-control bg-light border-0 px-3 py-3" style="border-radius: 12px; font-size: 0.95rem; resize: none;" placeholder="Tell hosts and guests a little about yourself..."><%= activeUser.bio || '' %></textarea>
+              </div>
+              
+              <!-- Avatar Upload -->
+              <div class="mb-5">
+                <label for="avatar" class="form-label fw-bold text-dark" style="font-size: 0.95rem;">Profile picture</label>
+                <input class="form-control bg-light border-0 py-2 px-3" type="file" id="avatar" name="avatar" accept="image/*" style="border-radius: 12px;">
+                <div class="form-text mt-2" style="font-size: 0.8rem;">Upload a file from your device. Image will be cropped to a circle.</div>
+              </div>
+
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-airbnb py-3 fw-bold fs-5 shadow-sm" style="border-radius: 12px;">Save changes</button>
+              </div>
+
+            </form>
+            
+        </div>
+    </div>
+    
+  </div>
+</div>

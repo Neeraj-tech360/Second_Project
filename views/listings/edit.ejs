@@ -1,0 +1,78 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container d-flex justify-content-center align-items-center mt-5 mb-5">
+  <div class="card shadow-sm border-0 p-5 rounded-4" style="max-width: 650px; width: 100%; background-color: var(--bg-white);">
+    
+    <div class="text-center mb-4">
+      <h2 class="fw-bold" style="color: var(--text-dark); letter-spacing: -0.5px;">Edit your stay</h2>
+      <p class="text-secondary" style="font-size: 0.95rem;">Update the details of your listing</p>
+    </div>
+
+    <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" class="needs-validation" novalidate enctype="multipart/form-data">
+      
+      <!-- Title -->
+      <div class="mb-4">
+        <label for="title" class="form-label fw-semibold" style="color: var(--text-dark); font-size: 0.95rem;">Property Title</label>
+        <input type="text" id="title" name="listing[title]" class="form-control form-control-lg bg-light" value="<%= listing.title %>" required style="border: 1px solid var(--border-light); border-radius: 12px; font-size: 1rem;">
+        <div class="invalid-feedback">Please enter a valid title.</div>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <label for="description" class="form-label fw-semibold" style="color: var(--text-dark); font-size: 0.95rem;">Description</label>
+        <textarea id="description" name="listing[description]" class="form-control form-control-lg bg-light" rows="4" required style="border: 1px solid var(--border-light); border-radius: 12px; font-size: 1rem; resize: none;"><%= listing.description %></textarea>
+        <div class="invalid-feedback">Please provide a short description.</div>
+      </div>
+
+      <!-- Image Preview & Upload -->
+      <div class="mb-4 p-4 rounded-4" style="background-color: var(--bg-light); border: 1px dashed var(--border-light);">
+        <label class="form-label fw-semibold mb-3 d-block" style="color: var(--text-dark); font-size: 0.95rem;">Listing Image</label>
+        
+        <div class="d-flex align-items-center gap-4 mb-3">
+          <img src="<%= originalImageUrl %>" alt="Current Image" class="rounded-3 object-fit-cover shadow-sm" style="width: 120px; height: 90px;">
+          <div>
+            <p class="mb-1 fw-medium" style="color: var(--text-dark); font-size: 0.9rem;">Current Image</p>
+            <p class="text-secondary mb-0" style="font-size: 0.8rem;">To keep this image, leave the upload field empty.</p>
+          </div>
+        </div>
+
+        <input type="file" id="image" name="listing[image]" class="form-control form-control-lg bg-white" style="border: 1px solid var(--border-light); border-radius: 8px; font-size: 0.95rem;">
+      </div>
+
+      <!-- Price & Country -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-5">
+          <label for="price" class="form-label fw-semibold" style="color: var(--text-dark); font-size: 0.95rem;">Price per night</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-end-0" style="border: 1px solid var(--border-light); border-radius: 12px 0 0 12px;">₹</span>
+            <input type="number" id="price" name="listing[price]" class="form-control form-control-lg bg-light border-start-0" value="<%= listing.price %>" required style="border: 1px solid var(--border-light); border-radius: 0 12px 12px 0; font-size: 1rem;">
+            <div class="invalid-feedback">Please provide a valid price.</div>
+          </div>
+        </div>
+        
+        <div class="col-md-7">
+          <label for="country" class="form-label fw-semibold" style="color: var(--text-dark); font-size: 0.95rem;">Country</label>
+          <input type="text" id="country" name="listing[country]" class="form-control form-control-lg bg-light" value="<%= listing.country %>" required style="border: 1px solid var(--border-light); border-radius: 12px; font-size: 1rem;">
+          <div class="invalid-feedback">Please provide a country name.</div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="mb-5">
+        <label for="location" class="form-label fw-semibold" style="color: var(--text-dark); font-size: 0.95rem;">Exact Location</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0" style="border: 1px solid var(--border-light); border-radius: 12px 0 0 12px;"><i class="fa-solid fa-location-dot text-secondary"></i></span>
+          <input type="text" id="location" name="listing[location]" class="form-control form-control-lg bg-light border-start-0" value="<%= listing.location %>" required style="border: 1px solid var(--border-light); border-radius: 0 12px 12px 0; font-size: 1rem;">
+          <div class="invalid-feedback">Location cannot be empty.</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex gap-3 mt-4 pt-2">
+        <a href="/listings/<%= listing._id %>" class="btn btn-light form-control-lg flex-grow-1 fw-semibold" style="border: 1px solid var(--border-light); border-radius: 12px;">Cancel</a>
+        <button type="submit" class="btn btn-airbnb flex-grow-1 form-control-lg shadow-sm" style="border-radius: 12px; font-weight: 600;">Save Changes</button>
+      </div>
+
+    </form>
+  </div>
+</div>

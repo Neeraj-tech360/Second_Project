@@ -1,0 +1,111 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container mt-5 mb-5" style="min-height: 60vh;">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <h2 class="fw-bold mb-0" style="color: var(--text-dark); letter-spacing: -1px; font-size: 2rem;">Host Dashboard</h2>
+    <a href="/listings/new" class="btn btn-airbnb fw-bold px-4 py-2" style="border-radius: 8px;">Create new listing</a>
+  </div>
+  
+  <div class="row g-4 mb-5">
+    <!-- REVENUE WIDGET -->
+    <div class="col-12 col-md-4">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white p-4">
+        <h6 class="text-secondary fw-bold mb-3" style="font-size: 0.85rem; letter-spacing: 0.5px;">TOTAL EARNINGS</h6>
+        <h1 class="fw-bold mb-0" style="color: var(--primary); letter-spacing: -1px; font-size: 2.8rem;">₹<%= totalRevenue.toLocaleString("en-IN") %></h1>
+        <p class="text-secondary mt-2 mb-0" style="font-size: 0.95rem;">Gross revenue from all time</p>
+      </div>
+    </div>
+    
+    <!-- STATS WIDGET -->
+    <div class="col-12 col-md-8">
+      <div class="card border-0 shadow-sm rounded-4 h-100 bg-white p-4 d-flex flex-row align-items-center justify-content-around">
+        <div class="text-center">
+            <h2 class="fw-bold text-dark mb-1"><%= hostListings.length %></h2>
+            <div class="text-secondary fw-semibold" style="font-size: 0.9rem;">Active Listings</div>
+        </div>
+        <div style="width: 1px; height: 50px; background-color: #EBEBEB;"></div>
+        <div class="text-center">
+            <h2 class="fw-bold text-dark mb-1"><%= hostBookings.length %></h2>
+            <div class="text-secondary fw-semibold" style="font-size: 0.9rem;">Total Bookings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="mb-5 border-light">
+
+  <h4 class="fw-bold mb-4" style="color: var(--text-dark);">Recent Reservations</h4>
+
+  <% if (!hostBookings || hostBookings.length === 0) { %>
+    <div class="text-center py-5">
+      <i class="fa-solid fa-receipt text-secondary opacity-50 mb-3" style="font-size: 3rem;"></i>
+      <h5 class="fw-bold text-dark">No reservations yet</h5>
+      <p class="text-secondary">When guests book your listings, they'll appear here.</p>
+    </div>
+  <% } else { %>
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+          <thead class="bg-light">
+            <tr>
+              <th scope="col" class="py-3 ps-4 text-secondary fw-bold" style="font-size: 0.85rem;">GUEST</th>
+              <th scope="col" class="py-3 text-secondary fw-bold" style="font-size: 0.85rem;">LISTING</th>
+              <th scope="col" class="py-3 text-secondary fw-bold" style="font-size: 0.85rem;">DATES</th>
+              <th scope="col" class="py-3 text-secondary fw-bold" style="font-size: 0.85rem;">PAYOUT</th>
+              <th scope="col" class="py-3 pe-4 text-secondary fw-bold text-end" style="font-size: 0.85rem;">STATUS</th>
+            </tr>
+          </thead>
+          <tbody class="border-top-0">
+            <% hostBookings.forEach(booking => { %>
+              <tr>
+                <td class="ps-4 py-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; font-size: 0.9rem;">
+                      <%= booking.user ? booking.user.username.charAt(0).toUpperCase() : '?' %>
+                    </div>
+                    <span class="fw-medium text-dark"><%= booking.user ? booking.user.username : 'Unknown' %></span>
+                  </div>
+                </td>
+                <td class="py-3">
+                  <% if (booking.listing) { %>
+                    <a href="/listings/<%= booking.listing._id %>" class="text-dark fw-medium text-decoration-none">
+                      <%= booking.listing.title.length > 25 ? booking.listing.title.substring(0,25) + '...' : booking.listing.title %>
+                    </a>
+                  <% } else { %>
+                    <span class="text-secondary">Deleted Listing</span>
+                  <% } %>
+                </td>
+                <td class="py-3 text-secondary" style="font-size: 0.95rem;">
+                  <%= new Date(booking.checkIn).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) %> 
+                  — 
+                  <%= new Date(booking.checkOut).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'}) %>
+                </td>
+                <td class="py-3 fw-bold text-dark">
+                  ₹<%= booking.totalPrice?.toLocaleString("en-IN") || '0' %>
+                </td>
+                <td class="pe-4 py-3 text-end text-nowrap">
+                    <% if (booking.status === 'Cancelled') { %>
+                        <span class="badge bg-light text-danger border px-2 py-1">Cancelled</span>
+                    <% } else if (new Date(booking.checkIn) > new Date()) { %>
+                        <span class="badge bg-light text-dark border px-2 py-1">Upcoming</span>
+                    <% } else if (new Date(booking.checkOut) < new Date()) { %>
+                        <span class="badge bg-light text-secondary border px-2 py-1">Completed</span>
+                    <% } else { %>
+                        <span class="badge" style="background-color: var(--primary);">Active</span>
+                    <% } %>
+                    
+                    <% if (booking.status !== 'Cancelled' && new Date(booking.checkIn) > new Date()) { %>
+                        <form action="/users/trips/<%= booking._id %>/cancel" method="POST" class="d-inline ms-2">
+                          <button class="btn btn-sm btn-outline-danger px-2 py-0 border-0" style="font-size: 0.85rem; padding-top: 2px !important;" title="Cancel Reservation" onclick="return confirm('Are you sure you want to cancel this guest\'s reservation?');"><i class="fa-solid fa-xmark"></i></button>
+                        </form>
+                    <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+
+</div>

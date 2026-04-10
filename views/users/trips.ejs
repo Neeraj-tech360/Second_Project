@@ -1,0 +1,86 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="container mt-5 mb-5" style="min-height: 60vh;">
+  <h2 class="fw-bold mb-4" style="color: var(--text-dark); letter-spacing: -1px; font-size: 2rem;">Trips</h2>
+  
+  <% if (!trips || trips.length === 0) { %>
+    <hr class="mb-5">
+    <div class="mt-4">
+      <h3 class="fw-bold text-dark mb-2">No trips booked... yet!</h3>
+      <p class="text-secondary fs-5 mb-4">Time to dust off your bags and start planning your next adventure.</p>
+      <a href="/listings" class="btn btn-outline-dark px-4 py-2 fs-5 fw-bold" style="border-radius: 8px;">Start searching</a>
+    </div>
+  <% } else { %>
+    
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mt-2">
+      <% trips.forEach((trip) => { %>
+        <div class="col">
+          <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+            
+            <div class="ratio bg-light" style="aspect-ratio: 16/10;">
+              <% if (trip.listing && trip.listing.image && trip.listing.image.url) { %>
+                <img src="<%= trip.listing.image.url %>" class="card-img-top object-fit-cover w-100 h-100">
+              <% } else { %>
+                <img src="https://images.unsplash.com/photo-1502672260266-1c1e52b154ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60" class="card-img-top object-fit-cover w-100 h-100">
+              <% } %>
+            </div>
+            
+            <div class="card-body p-4 bg-white">
+              <h5 class="fw-bold text-dark text-truncate mb-1"><%= trip.listing ? trip.listing.location + ', ' + trip.listing.country : 'Listing Unavailable' %></h5>
+              <p class="text-secondary mb-3 text-truncate" style="font-size: 0.95rem;"><%= trip.listing ? trip.listing.title : '' %></p>
+              
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-light">
+                <div>
+                  <div class="text-secondary" style="font-size: 0.75rem; font-weight: 700;">CHECK-IN</div>
+                  <div class="text-dark fw-medium"><%= new Date(trip.checkIn).toLocaleDateString('en-GB') %></div>
+                </div>
+                <i class="fa-solid fa-arrow-right text-secondary" style="font-size: 0.8rem;"></i>
+                <div class="text-end">
+                  <div class="text-secondary" style="font-size: 0.75rem; font-weight: 700;">CHECKOUT</div>
+                  <div class="text-dark fw-medium"><%= new Date(trip.checkOut).toLocaleDateString('en-GB') %></div>
+                </div>
+              </div>
+              
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <div class="text-secondary" style="font-size: 0.75rem; font-weight: 700;">TOTAL PAID</div>
+                  <div class="text-dark fw-bold" style="font-size: 1.1rem;">
+                    <% if (trip.status === 'Cancelled') { %>
+                        <span class="text-decoration-line-through text-secondary">₹<%= trip.totalPrice?.toLocaleString("en-IN") || '0' %></span>
+                    <% } else { %>
+                        ₹<%= trip.totalPrice?.toLocaleString("en-IN") || '0' %>
+                    <% } %>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <% if(trip.status !== 'Cancelled' && new Date(trip.checkIn) > new Date()) { %>
+                    <form action="/users/trips/<%= trip._id %>/cancel" method="POST" class="m-0">
+                      <button class="btn btn-outline-danger fw-bold px-3 py-1 shadow-sm" style="border-radius: 8px; font-size: 0.9rem;" onclick="return confirm('Are you sure you want to cancel this reservation?');">Cancel</button>
+                    </form>
+                  <% } %>
+                  <% if(trip.listing) { %>
+                    <a href="/listings/<%= trip.listing._id %>" class="btn btn-dark fw-bold px-3 py-1 shadow-sm" style="border-radius: 8px; font-size: 0.9rem;">View home</a>
+                  <% } %>
+                </div>
+              </div>
+              
+            </div>
+            
+            <!-- Future/Past trip badge -->
+            <% if (trip.status === 'Cancelled') { %>
+                <div class="position-absolute px-3 py-1 fw-bold shadow-sm" style="top: 15px; left: 15px; border-radius: 8px; font-size: 0.85rem; background-color: #fff0f0; color: #FF385C;"><i class="fa-solid fa-ban me-1"></i>Cancelled</div>
+            <% } else if (new Date(trip.checkIn) > new Date()) { %>
+                <div class="position-absolute px-3 py-1 bg-white fw-bold shadow-sm text-dark" style="top: 15px; left: 15px; border-radius: 8px; font-size: 0.85rem;">Upcoming</div>
+            <% } else if (new Date(trip.checkOut) < new Date()) { %>
+                <div class="position-absolute px-3 py-1 fw-bold shadow-sm" style="top: 15px; left: 15px; border-radius: 8px; font-size: 0.85rem; background-color: #f0f0f0; color: #717171;">Completed</div>
+            <% } else { %>
+                <div class="position-absolute px-3 py-1 text-white fw-bold shadow-sm" style="top: 15px; left: 15px; border-radius: 8px; font-size: 0.85rem; background-color: var(--primary);">In Progress</div>
+            <% } %>
+
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    
+  <% } %>
+</div>

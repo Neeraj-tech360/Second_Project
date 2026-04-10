@@ -1,0 +1,81 @@
+<nav class="navbar navbar-expand-md sticky-top bg-white border-bottom py-3">
+  <div class="container-fluid px-4 px-md-5 d-flex align-items-center justify-content-between">
+    
+    <!-- LEFT: Logo -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/listings" style="flex: 1;">
+      <i class="fa-brands fa-airbnb" style="color: #FF385C; font-size: 2.2rem;"></i>
+      <span class="d-none d-xl-block" style="color: #FF385C; font-weight: 700; font-size: 1.4rem; letter-spacing: -0.5px;">StayHub</span>
+    </a>
+    
+    <!-- CENTER: Search pill -->
+    <form class="mx-auto" role="search" method="GET" action="/listings" style="flex: 0 1 auto;">
+      <div class="search-container bg-white">
+        <input class="search-inp" type="search" name="search" placeholder="Search destinations" />
+        <button class="btn search-btn text-white" type="submit">
+          <i class="fa-solid fa-magnifying-glass" style="font-size: 0.8rem;"></i>
+        </button>
+      </div>
+    </form>
+    
+    <!-- RIGHT: User Links -->
+    <div class="d-none d-md-flex align-items-center justify-content-end gap-1" style="flex: 1;">
+      <a class="nav-link text-dark fw-semibold text-nowrap rounded-pill px-3 py-2 custom-hover" href="/listings/new" style="font-size: 0.95rem;">StayHub your home</a>
+      
+      <div class="nav-link rounded-circle d-flex align-items-center justify-content-center custom-hover" style="cursor: pointer; width: 42px; height: 42px;">
+        <i class="fa-solid fa-globe fs-5 text-dark"></i>
+      </div>
+      
+      <div class="dropdown ms-2">
+        <button class="btn dropdown-toggle d-flex align-items-center gap-2 user-capsule" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="padding: 5px 5px 5px 12px; border-radius: 21px; border: 1px solid #DDDDDD;">
+          <i class="fa-solid fa-bars fs-6 text-dark me-1"></i>
+          
+          <div style="width: 30px; height: 30px; border-radius: 50%; overflow: hidden; background-color: #717171; display:flex; align-items:center; justify-content:center;">
+              <% if (currentUser && currentUser.avatar && currentUser.avatar.url) { %>
+                  <img src="<%= currentUser.avatar.url %>" class="w-100 h-100 object-fit-cover">
+              <% } else { %>
+                  <i class="fa-solid fa-user text-white" style="font-size: 0.9rem;"></i>
+              <% } %>
+          </div>
+          
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-2" style="border-radius: 12px; min-width: 240px; padding: 8px 0;">
+          <% if (currentUser) { %>
+            <li><div class="px-3 py-1 fw-bold text-dark" style="font-size:0.85rem;"><%= currentUser.username %></div></li>
+            <li><hr class="dropdown-divider my-2"></li>
+            <li><a class="dropdown-item fw-medium py-2" href="/users/trips">Trips</a></li>
+            <li><a class="dropdown-item fw-medium py-2" href="/users/wishlists">Wishlists</a></li>
+            <li><hr class="dropdown-divider my-2"></li>
+            <li><a class="dropdown-item fw-medium py-2" href="/users/dashboard">Host Dashboard</a></li>
+            <li><a class="dropdown-item fw-medium py-2" href="/users/profile">Account Settings</a></li>
+            <li><hr class="dropdown-divider my-2"></li>
+            <li><a class="dropdown-item fw-bold py-2" href="/users/logout">Log out</a></li>
+          <% } else { %>
+            <li><a class="dropdown-item fw-semibold py-2" href="/users/signup">Sign up</a></li>
+            <li><a class="dropdown-item py-2" href="/users/login">Log in</a></li>
+          <% } %>
+          <li><hr class="dropdown-divider my-2"></li>
+          <li><a class="dropdown-item py-2" href="/listings/new">StayHub your home</a></li>
+          <li><a class="dropdown-item py-2" href="#">Help Centre</a></li>
+        </ul>
+      </div>
+    </div>
+    
+  </div>
+</nav>
+
+<style>
+  .custom-hover:hover {
+    background-color: var(--hover-gray);
+  }
+  .dropdown-toggle::after {
+    display: none;
+  }
+  .dropdown-item {
+    padding: 0.5rem 1rem;
+    font-size: 0.95rem;
+    color: #222;
+  }
+  .dropdown-item:hover {
+    background-color: var(--hover-gray);
+  }
+</style>

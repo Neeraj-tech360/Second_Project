@@ -1,0 +1,70 @@
+<% layout('layouts/boilerplate') %>
+
+<style>
+  .listing-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+  .listing-card:hover {
+    transform: translateY(-4px);
+  }
+  .image-curved {
+    border-radius: 16px;
+  }
+  .ratio-1x1 {
+    aspect-ratio: 1 / 1;
+  }
+</style>
+
+<div class="container mt-5 mb-5" style="min-height: 60vh;">
+  <h2 class="fw-bold mb-4" style="color: var(--text-dark); letter-spacing: -1px; font-size: 2rem;">Wishlists</h2>
+  
+  <% if (!wishlists || wishlists.length === 0) { %>
+    <div class="mt-5 pt-3">
+      <h3 class="fw-bold text-dark mb-2">Create your first wishlist</h3>
+      <p class="text-secondary fs-5 mb-4">As you search, click the heart icon to save your favorite places and Experiences to a wishlist.</p>
+      <a href="/listings" class="btn btn-dark px-4 py-2 fs-5 fw-bold" style="border-radius: 8px;">Explore stays</a>
+    </div>
+  <% } else { %>
+    
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4 mt-2">
+      <% wishlists.forEach((listing) => { %>
+        <div class="col">
+          <a href="/listings/<%= listing._id %>" class="text-decoration-none">
+            <div class="card h-100 listing-card border-0 bg-transparent">
+              
+              <div class="position-relative">
+                <div class="ratio ratio-1x1 bg-light image-curved overflow-hidden">
+                  <% if (listing.image && listing.image.url) { %>
+                    <img src="<%= listing.image.url %>" class="card-img-top object-fit-cover w-100 h-100 image-curved">
+                  <% } else { %>
+                    <img src="https://images.unsplash.com/photo-1502672260266-1c1e52b154ce?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=60" class="card-img-top object-fit-cover w-100 h-100 image-curved">
+                  <% } %>
+                </div>
+                
+                <!-- Heart Icon (Already Wishlisted) -->
+                <div class="position-absolute heart-icon-btn d-flex align-items-center justify-content-center" data-id="<%= listing._id %>" style="top: 12px; right: 12px; z-index: 10; cursor: pointer; width: 32px; height: 32px; transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                  <i class="fa-solid fa-heart position-absolute text-black opacity-50" style="font-size: 1.5rem; filter: blur(0.5px); z-index: 1;"></i>
+                  <i class="fa-heart position-relative fa-solid" 
+                     style="font-size: 1.4rem; z-index: 2; color: var(--primary); transition: color 0.2s ease;">
+                  </i>
+                </div>
+              </div>
+              
+              <div class="card-body px-0 pt-2 pb-0">
+                <div class="card-title fw-semibold text-dark mb-0 text-truncate" style="font-size: 1rem;">
+                  <%= listing.location %>, <%= listing.country %>
+                </div>
+                
+                <div class="d-flex align-items-center text-secondary text-truncate mt-1" style="font-size: 0.95rem;">
+                  <span class="text-dark fw-medium">₹<%= listing.price?.toLocaleString("en-IN") || '0' %></span>&nbsp;night
+                </div>
+              </div>
+              
+            </div>
+          </a>
+        </div>
+      <% }) %>
+    </div>
+    
+  <% } %>
+</div>
